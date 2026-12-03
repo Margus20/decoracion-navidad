@@ -24,4 +24,18 @@ function mostrarTablaHonor() {
         });
     }
     document.getElementById('modalHonor').classList.add('visible');
+    
+    // Ocultar los botones de reinicio/seguir decorando mientras la tabla está abierta
+    const zonaReinicio = document.getElementById('zonaReinicio');
+    if (zonaReinicio) zonaReinicio.style.display = 'none';
+    
+    // Configurar el botón cerrar para mostrar los botones de nuevo
+    const btnCerrarHonor = document.getElementById('btnCerrarHonor');
+    if (btnCerrarHonor && !btnCerrarHonor.dataset.honorListener) {
+        btnCerrarHonor.dataset.honorListener = 'true';
+        btnCerrarHonor.addEventListener('click', function () {
+            document.getElementById('modalHonor').classList.remove('visible');
+            if (zonaReinicio) zonaReinicio.style.display = '';
+        });
+    }
 }
