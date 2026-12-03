@@ -7,6 +7,7 @@ function t(key) {
     }
     const fallback = {
         conf_title: 'Confirmar', conf_cancel: 'Cancelar', conf_accept: 'Aceptar',
+        progress_label: 'Progreso del Árbol',
         debug_real_score: 'Puntaje Real', debug_how_to_100_title: '📋 CÓMO LLEGAR AL 100',
         debug_how_to_100_msg: 'Coloca las 8 piezas en sus posiciones correctas. Usa la lupa para ver las coordenadas.',
         debug_diag_title: '🔧 DIAGNÓSTICO', debug_diag_yes: 'SÍ', debug_diag_no: 'NO',
@@ -84,10 +85,17 @@ function actualizarProgresoGeneral() {
     const juegoTerminadoActivo = (typeof juegoTerminado !== 'undefined' && juegoTerminado);
     const disparoCargado = (typeof finalizarJuego === 'function');
 
-    barraGeneral.style.width = score + '%';
+    // 1) PRIMERO pintamos la etiqueta con el número. Así, aunque la barra fallara,
+    //    el usuario siempre ve sus puntos. Cada parte va protegida por separado.
     const etiquetaGeneral = document.querySelector('.panel-progreso .label-progreso');
     if (etiquetaGeneral) etiquetaGeneral.textContent = `${t('progress_label')}: ${score.toFixed(2)}/100`;
-    barraGeneral.className = 'barra-relleno ' + (score < 25 ? 'nivel-bajo' : score < 75 ? 'nivel-medio' : 'nivel-alto');
+
+    // 2) DESPUÉS la barra vertical, buscada fresca por su ID y con guarda.
+    const barraEl = document.getElementById('barraGeneral');
+    if (barraEl) {
+        barraEl.style.height = score + '%';
+        barraEl.className = 'barra-relleno ' + (score < 25 ? 'nivel-bajo' : score < 75 ? 'nivel-medio' : 'nivel-alto');
+    }
 
     const panel = document.getElementById('debugPanel');
     const content = document.getElementById('debugContent');
@@ -100,7 +108,6 @@ function actualizarProgresoGeneral() {
             let icon = '❌', color = '#ff4444';
             if (val >= 0.9) { icon = '✅'; color = '#44ff44'; }
             else if (val >= 0.5) { icon = '⚠️'; color = '#ffcc00'; }
-            // AQUÍ ESTÁ EL CAMBIO SEGURO: Usa el ID de la regla para buscar la traducción
             html += `<div style="display:flex; justify-content:space-between; margin-bottom:8px; border-bottom:1px solid #444; padding-bottom:4px;">
                 <span style="color:#fff;">${t('rule_' + c.id)}</span>
                 <span style="color:${color}; font-weight:bold;">${icon} ${pts}/${c.peso}</span>
@@ -168,7 +175,6 @@ function mostrarResultadoFinal(score, motivo) {
         else if (valor >= 0.5) { estado = 'parcial'; texto = '~'; }
         const item = document.createElement('div');
         item.className = 'detalle-item';
-        // AQUÍ ESTÁ EL CAMBIO SEGURO: Usa el ID de la regla para buscar la traducción
         item.innerHTML = `<span>${t('rule_' + c.id)}</span><span style="color:#ffd700;font-weight:bold;margin:0 10px;">${puntosObtenidos}/${c.peso}</span><span class="detalle-estado ${estado}">${texto}</span>`;
         listaDetalles.appendChild(item);
     });
