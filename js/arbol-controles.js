@@ -171,6 +171,19 @@ function mostrarBotonReinicio() {
     document.body.classList.add('mostrar-reinicio'); 
 }
 
+// NUEVO: helpers para que la zona de reinicio no tape la tabla de honor.
+// El display en línea gana temporalmente sobre la clase 'mostrar-reinicio' del body,
+// y al quitarlo los botones reaparecen solos porque la clase sigue intacta.
+function ocultarZonaReinicioParaTabla() {
+    const zona = document.getElementById('zonaReinicio');
+    if (zona) zona.style.display = 'none';
+}
+
+function mostrarZonaReinicioTrasTabla() {
+    const zona = document.getElementById('zonaReinicio');
+    if (zona) zona.style.display = '';
+}
+
 function guardarEnTablaHonor(nombre, puntaje) {
     let tabla = JSON.parse(localStorage.getItem('arbolTablaHonor')) || [];
     const anonimo = (typeof tFiguras === 'function') ? tFiguras('honor_anonymous') : 'Anónimo';
@@ -195,6 +208,7 @@ function mostrarTablaHonor() {
     });
     const modalHonor = document.getElementById('modalHonor');
     if (modalHonor) modalHonor.classList.add('visible');
+    ocultarZonaReinicioParaTabla(); // NUEVO: esconde los botones mientras se ve la tabla
 }
 
 const btnGuardarNombre = document.getElementById('btnGuardarNombre');
@@ -230,13 +244,17 @@ const btnCerrarHonor = document.getElementById('btnCerrarHonor');
 if (btnCerrarHonor) {
     btnCerrarHonor.addEventListener('click', () => {
         document.getElementById('modalHonor').classList.remove('visible');
+        mostrarZonaReinicioTrasTabla(); // NUEVO: al cerrar la tabla, los botones vuelven a aparecer
     });
 }
 
 const modalHonorEl = document.getElementById('modalHonor');
 if (modalHonorEl) {
     modalHonorEl.addEventListener('click', (e) => { 
-        if (e.target.id === 'modalHonor') modalHonorEl.classList.remove('visible'); 
+        if (e.target.id === 'modalHonor') {
+            modalHonorEl.classList.remove('visible');
+            mostrarZonaReinicioTrasTabla(); // NUEVO: también al cerrar por clic en el fondo
+        }
     });
 }
 
