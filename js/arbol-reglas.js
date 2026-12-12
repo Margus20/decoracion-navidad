@@ -1,113 +1,128 @@
 // ============ REGLAS DEL ÁRBOL (arbol-reglas.js) ============
+// Reglas reconstruidas según la memoria del autor del juego:
+// - El Árbol debe estar en la escena
+// - La Estrella debe estar en la copa del Árbol (regla ineludible)
+// - El Cascanueces debe estar al frente (base) del Árbol
+// - Los demás adornos van sobre el Árbol, distribuidos sin solaparse
+// - Las 8 piezas deben estar presentes
 
-// Funciones auxiliares para evaluar posiciones
-function estaArriba(a, b) {
-    if (!a || !b) return 0;
+// --- Funciones auxiliares ---
+
+// ¿El elemento A está dentro del recuadro del árbol?
+function dentroDelArbol(a, arbol) {
+    if (!a || !arbol) return false;
+    return dentroDe(a, arbol);
+}
+
+// ¿El elemento A está en la COPA (tercio superior) del árbol?
+function estaEnCopaDelArbol(a, arbol) {
+    if (!a || !arbol) return 0;
     const ca = centro(a);
-    const cb = centro(b);
-    return ca.y < cb.y ? 1 : 0;
+    const rb = arbol.getBoundingClientRect();
+    if (ca.x < rb.left || ca.x > rb.right) return 0;
+    const limiteCopa = rb.top + rb.height / 3;
+    return ca.y <= limiteCopa ? 1 : 0;
 }
 
-function estaCercaDe(a, b, umbral) {
-    if (!a || !b) return 0;
-    return cerca(a, b, umbral) ? 1 : 0;
+// ¿El elemento A está en la BASE / FRENTE (tercio inferior) del árbol?
+function estaEnBaseDelArbol(a, arbol) {
+    if (!a || !arbol) return 0;
+    const ca = centro(a);
+    const rb = arbol.getBoundingClientRect();
+    if (ca.x < rb.left || ca.x > rb.right) return 0;
+    const limiteBase = rb.top + (rb.height * 2) / 3;
+    return ca.y >= limiteBase ? 1 : 0;
 }
 
-function estaEnZonaInferior(el, umbralY) {
-    if (!el) return 0;
-    const c = centro(el);
-    const yPct = (c.y / window.innerHeight) * 100;
-    return yPct >= umbralY ? 1 : 0;
+// ¿Dos adornos se solapan? (sus rectángulos se intersectan)
+function seSolapan(a, b) {
+    if (!a || !b) return false;
+    const ra = a.getBoundingClientRect();
+    const rb = b.getBoundingClientRect();
+    // Hay solapamiento si los rectángulos se intersectan en ambos ejes
+    const solapanX = !(ra.right < rb.left || ra.left > rb.right);
+    const solapanY = !(ra.bottom < rb.top || ra.top > rb.bottom);
+    return solapanX && solapanY;
 }
 
-function estaEnZonaSuperior(el, umbralY) {
-    if (!el) return 0;
-    const c = centro(el);
-    const yPct = (c.y / window.innerHeight) * 100;
-    return yPct <= umbralY ? 1 : 0;
+// ¿Los adornos están distribuidos sin solaparse?
+function adornosDistribuidos(adornos) {
+    if (adornos.length < 2) return adornos.length === 1 ? 1 : 0;
+    let paresOk = 0;
+    let paresTotal = 0;
+    for (let i = 0; i < adornos.length; i++) {
+        for (let j = i + 1; j < adornos.length; j++) {
+            paresTotal++;
+            if (!seSolapan(adornos[i], adornos[j])) paresOk++;
+        }
+    }
+    return paresTotal > 0 ? paresOk / paresTotal : 0;
 }
 
-// Lista de criterios del Árbol (suma 100 puntos)
+// --- Lista de criterios (suma 100 puntos, todos alcanzables) ---
 const criterios = [
     {
-        id: 'estrella_arriba',
+        id: 'arbol_presente',
+        nombre: 'El Árbol está en la escena',
+        peso: 10,
+        eval: function(m) { return m.arbol ? 1 : 0; }
+    },
+    {
+        id: 'estrella_en_copa',
+        nombre: 'La Estrella en la copa del Árbol',
         peso: 20,
         eval: function(m) {
             if (!m.estrella || !m.arbol) return 0;
-            return estaArriba(m.estrella, m.arbol);
+            return estaEnCopaDelArbol(m.estrella, m.arbol);
         }
     },
     {
-        id: 'adornos_cerca_arbol',
-        peso: 25,
-        eval: function(m) {
-            if (!m.arbol) return 0;
-            let suma = 0;
-            let total = 0;
-            ['bombilla', 'lazo', 'baston'].forEach(id => {
-                if (m[id]) {
-                    suma += estaCercaDe(m[id], m.arbol, 25);
-                    total++;
-                }
-            });
-            return total > 0 ? suma / total : 0;
-        }
-    },
-    {
-        id: 'figuras_base',
+        id: 'cascanuez_en_frente',
+        nombre: 'El Cascanueces al frente (base) del Árbol',
         peso: 15,
         eval: function(m) {
-            let suma = 0;
-            let total = 0;
-            ['cascanuez', 'osito'].forEach(id => {
-                if (m[id]) {
-                    suma += estaEnZonaInferior(m[id], 60);
-                    total++;
-                }
-            });
-            return total > 0 ? suma / total : 0;
+            if (!m.cascanuez || !m.arbol) return 0;
+            return estaEnBaseDelArbol(m.cascanuez, m.arbol);
         }
     },
     {
-        id: 'bambalina_arriba',
-        peso: 10,
-        eval: function(m) {
-            if (!m.bambalina) return 0;
-            return estaEnZonaSuperior(m.bambalina, 40);
-        }
-    },
-    {
-        id: 'equilibrio',
+        id: 'adornos_sobre_arbol',
+        nombre: 'Adornos colocados sobre el Árbol',
         peso: 20,
         eval: function(m) {
             if (!m.arbol) return 0;
-            const centroArbol = centro(m.arbol).x;
-            let izquierda = 0;
-            let derecha = 0;
-            ['bombilla', 'lazo', 'baston', 'cascanuez', 'osito'].forEach(id => {
+            const idsAdornos = ['bambalina', 'baston', 'bombilla', 'lazo', 'osito'];
+            let suma = 0;
+            let total = 0;
+            idsAdornos.forEach(id => {
                 if (m[id]) {
-                    const cx = centro(m[id]).x;
-                    if (cx < centroArbol) izquierda++;
-                    else derecha++;
+                    suma += dentroDelArbol(m[id], m.arbol) ? 1 : 0;
+                    total++;
                 }
             });
-            if (izquierda === 0 && derecha === 0) return 0.5;
-            const total = izquierda + derecha;
-            const proporcion = Math.min(izquierda, derecha) / total;
-            return Math.min(1, proporcion * 2);
+            return total > 0 ? suma / total : 0;
+        }
+    },
+    {
+        id: 'adornos_distribuidos',
+        nombre: 'Adornos sin solaparse',
+        peso: 20,
+        eval: function(m) {
+            if (!m.arbol) return 0;
+            const idsAdornos = ['bambalina', 'baston', 'bombilla', 'lazo', 'osito'];
+            const presentes = idsAdornos.map(id => m[id]).filter(Boolean);
+            return adornosDistribuidos(presentes);
         }
     },
     {
         id: 'todas_presentes',
-        peso: 10,
-        eval: function(m) {
-            const todas = idsNecesarios.every(id => m[id]);
-            return todas ? 1 : 0;
-        }
+        nombre: 'Las 8 piezas colocadas',
+        peso: 15,
+        eval: function(m) { return idsNecesarios.every(id => m[id]) ? 1 : 0; }
     }
 ];
 
-// Función principal: calcular el puntaje general (0 a 100)
+// --- Función principal: calcular el puntaje general (0 a 100) ---
 function calcularScoreGeneral() {
     let total = 0;
     const m = obtenerMapa();
