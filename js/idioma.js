@@ -71,13 +71,6 @@
             rule_baston_arbol: 'Bastón sobre el Árbol',
             rule_no_superposicion_adornos: 'Adornos no amontonados (sin superposición)',
             rule_orden_visual: 'Orden visual correcto (Estrella arriba, Cascanueces abajo)',
-            // --- ÁRBOL: REGLAS NUEVAS (reconstruidas) ---
-            rule_arbol_presente: 'El Árbol está en la escena',
-            rule_estrella_en_copa: 'La Estrella en la copa del Árbol',
-            rule_cascanuez_en_frente: 'El Cascanueces al frente (base) del Árbol',
-            rule_adornos_sobre_arbol: 'Adornos colocados sobre el Árbol',
-            rule_adornos_distribuidos: 'Adornos sin solaparse',
-            rule_todas_presentes: 'Las 8 piezas colocadas',
             char_arbol: 'el Árbol', char_bambalina: 'la Bambalina', char_baston: 'el Bastón',
             char_bombilla: 'la Bombilla', char_cascanuez: 'el Cascanueces', char_estrella: 'la Estrella',
             char_lazo: 'el Lazo', char_osito: 'el Osito',
@@ -201,13 +194,6 @@
             rule_baston_arbol: 'Candy Cane on the Tree',
             rule_no_superposicion_adornos: 'Ornaments not stacked (no overlap)',
             rule_orden_visual: 'Correct visual order (Star up, Nutcracker down)',
-            // --- ÁRBOL: REGLAS NUEVAS (reconstruidas) ---
-            rule_arbol_presente: 'The Tree is on the scene',
-            rule_estrella_en_copa: 'The Star on the top of the Tree',
-            rule_cascanuez_en_frente: 'The Nutcracker at the front (base) of the Tree',
-            rule_adornos_sobre_arbol: 'Ornaments placed on the Tree',
-            rule_adornos_distribuidos: 'Ornaments not overlapping',
-            rule_todas_presentes: 'All 8 pieces placed',
             char_arbol: 'the Tree', char_bambalina: 'the Valance', char_baston: 'the Candy Cane',
             char_bombilla: 'the Bulb', char_cascanuez: 'the Nutcracker', char_estrella: 'the Star',
             char_lazo: 'the Bow', char_osito: 'the Teddy Bear',
@@ -349,4 +335,25 @@
         aplicar: aplicarIdioma,
         actual: function () { return idiomaActual; },
         traducciones: TRADUCCIONES
- 
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const btnIdiomaPortada = document.querySelector('.btn-idioma');
+        if (btnIdiomaPortada) {
+            btnIdiomaPortada.addEventListener('click', function (e) { e.preventDefault(); alternarIdioma(); });
+        }
+        const btnIdiomaMenu = document.getElementById('btnIdiomaMenu');
+        if (btnIdiomaMenu) {
+            btnIdiomaMenu.addEventListener('click', function (e) {
+                e.preventDefault(); e.stopPropagation(); alternarIdioma();
+            });
+        }
+        const btnMusicaMenu = document.getElementById('btnMusicaMenu');
+        if (btnMusicaMenu && window.SistemaMusica) {
+            btnMusicaMenu.addEventListener('click', function (e) {
+                e.preventDefault(); e.stopPropagation(); window.SistemaMusica.alternar();
+            });
+        }
+        aplicarIdioma(leerIdiomaGuardado());
+    });
+})();
