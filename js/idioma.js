@@ -60,7 +60,7 @@
             msg_remove_confirm: '¿Seguro que quieres quitar {nombre} de la escena?',
             honor_anonymous: 'Anónimo',
             honor_empty: 'Aún no hay registros. ¡Sé el primero!',
-            // --- ÁRBOL: REGLAS Y PERSONAJES (antiguas, se mantienen por compatibilidad) ---
+            // --- ÁRBOL: REGLAS Y PERSONAJES ---
             rule_completitud: 'Las 8 piezas presentes',
             rule_estrella_arriba: 'Estrella en la punta del Árbol',
             rule_cascanuez_pie: 'Cascanueces a los pies del Árbol',
@@ -78,7 +78,6 @@
             rule_adornos_sobre_arbol: 'Adornos colocados sobre el Árbol',
             rule_adornos_distribuidos: 'Adornos sin solaparse',
             rule_todas_presentes: 'Las 8 piezas colocadas',
-            // --- ÁRBOL: PERSONAJES ---
             char_arbol: 'el Árbol', char_bambalina: 'la Bambalina', char_baston: 'el Bastón',
             char_bombilla: 'la Bombilla', char_cascanuez: 'el Cascanueces', char_estrella: 'la Estrella',
             char_lazo: 'el Lazo', char_osito: 'el Osito',
@@ -191,7 +190,7 @@
             msg_remove_confirm: 'Are you sure you want to remove {nombre} from the scene?',
             honor_anonymous: 'Anonymous',
             honor_empty: 'No records yet. Be the first!',
-            // --- ÁRBOL: REGLAS Y PERSONAJES (antiguas, se mantienen por compatibilidad) ---
+            // --- ÁRBOL: REGLAS Y PERSONAJES ---
             rule_completitud: 'All 8 pieces present',
             rule_estrella_arriba: 'Star at the top of the Tree',
             rule_cascanuez_pie: 'Nutcracker at the feet of the Tree',
@@ -209,7 +208,6 @@
             rule_adornos_sobre_arbol: 'Ornaments placed on the Tree',
             rule_adornos_distribuidos: 'Ornaments not overlapping',
             rule_todas_presentes: 'All 8 pieces placed',
-            // --- ÁRBOL: PERSONAJES ---
             char_arbol: 'the Tree', char_bambalina: 'the Valance', char_baston: 'the Candy Cane',
             char_bombilla: 'the Bulb', char_cascanuez: 'the Nutcracker', char_estrella: 'the Star',
             char_lazo: 'the Bow', char_osito: 'the Teddy Bear',
@@ -346,4 +344,9 @@
         aplicarIdioma(nuevo);
     }
 
-    window.Sist
+    window.SistemaIdioma = {
+        alternar: alternarIdioma,
+        aplicar: aplicarIdioma,
+        actual: function () { return idiomaActual; },
+        traducciones: TRADUCCIONES
+ 
