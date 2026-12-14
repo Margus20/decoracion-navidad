@@ -19,7 +19,14 @@ function t(key) {
         result_msg_failed: 'Hay ', result_msg_relations_fail: ' relación(es) que no se cumplen. ',
         result_msg_partial: 'Hay ', result_msg_relations_partial: ' relación(es) casi correctas que puedes afinar. ',
         result_msg_review: 'Revisa abajo las marcadas con ~ o ✗.',
-        result_title_perfect: '¡Árbol Perfecto!', result_title_completed: '¡Árbol Completado!', result_title_built: 'Árbol Armado'
+        result_title_perfect: '¡Árbol Perfecto!', result_title_completed: '¡Árbol Completado!', result_title_built: 'Árbol Armado',
+        // Claves de las reglas del Árbol (español) para que el modal respete el idioma activo
+        rule_arbol_presente: 'El Árbol está en la escena',
+        rule_estrella_en_copa: 'La Estrella en la copa del Árbol',
+        rule_cascanuez_en_frente: 'El Cascanueces al frente (base) del Árbol',
+        rule_adornos_sobre_arbol: 'Adornos colocados sobre el Árbol',
+        rule_adornos_distribuidos: 'Adornos sin solaparse',
+        rule_todas_presentes: 'Las 8 piezas colocadas'
     };
     return fallback[key] || key;
 }
@@ -111,8 +118,9 @@ function actualizarProgresoGeneral() {
             let icon = '❌', color = '#ff4444';
             if (val >= 0.9) { icon = '✅'; color = '#44ff44'; }
             else if (val >= 0.5) { icon = '⚠️'; color = '#ffcc00'; }
+            // CAMBIO: usa la traducción por ID de regla en lugar del nombre crudo
             html += `<div style="display:flex; justify-content:space-between; margin-bottom:8px; border-bottom:1px solid #444; padding-bottom:4px;">
-                <span style="color:#fff;">${c.nombre}</span>
+                <span style="color:#fff;">${t('rule_' + c.id)}</span>
                 <span style="color:${color}; font-weight:bold;">${icon} ${pts}/${c.peso}</span>
             </div>`;
         });
@@ -178,7 +186,8 @@ function mostrarResultadoFinal(score, motivo) {
         else if (valor >= 0.5) { estado = 'parcial'; texto = '~'; }
         const item = document.createElement('div');
         item.className = 'detalle-item';
-        item.innerHTML = `<span>${c.nombre}</span><span style="color:#ffd700;font-weight:bold;margin:0 10px;">${puntosObtenidos}/${c.peso}</span><span class="detalle-estado ${estado}">${texto}</span>`;
+        // CAMBIO: usa la traducción por ID de regla en lugar del nombre crudo
+        item.innerHTML = `<span>${t('rule_' + c.id)}</span><span style="color:#ffd700;font-weight:bold;margin:0 10px;">${puntosObtenidos}/${c.peso}</span><span class="detalle-estado ${estado}">${texto}</span>`;
         listaDetalles.appendChild(item);
     });
 
